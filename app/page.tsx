@@ -138,7 +138,7 @@ export default function FactCheckerPage() {
     }
   }
 
-  const keysConfigured = cerebrasKey && parallelKey
+  const keysConfigured = Boolean(cerebrasKey && parallelKey)
 
   return (
     <div className="min-h-screen bg-background">
