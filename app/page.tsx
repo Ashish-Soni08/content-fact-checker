@@ -13,9 +13,6 @@ import { ResultsSummary } from "@/components/results-summary"
 import { EmptyState } from "@/components/empty-state"
 import { AlertCircle, FileText, Link2, Search, Sparkles, Zap } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import { useSearchParams } from "next/navigation"
-import { Suspense } from "react"
-import Loading from "./loading"
 
 interface ClaimResult {
   claim: string
@@ -36,9 +33,7 @@ export default function FactCheckerPage() {
   const [extractedClaims, setExtractedClaims] = useState<string[]>([])
   const [results, setResults] = useState<ClaimResult[]>([])
   const [error, setError] = useState<string | null>(null)
-  const searchParams = useSearchParams()
 
-  // Load API keys from localStorage on mount
   useEffect(() => {
     const storedCerebras = localStorage.getItem("cerebras_api_key")
     const storedParallel = localStorage.getItem("parallel_api_key")
@@ -54,7 +49,6 @@ export default function FactCheckerPage() {
 
     let textToCheck = inputText
 
-    // If URL mode, first extract text from URL
     if (inputMode === "url") {
       if (!inputUrl) {
         setError("Please enter a URL to fact-check.")
@@ -142,14 +136,12 @@ export default function FactCheckerPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Ambient background */}
       <div className="fixed inset-0 -z-10 overflow-hidden">
         <div className="absolute top-0 left-1/4 w-96 h-96 bg-primary/5 rounded-full blur-3xl" />
         <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-chart-2/5 rounded-full blur-3xl" />
       </div>
 
       <div className="container mx-auto px-4 py-8 max-w-4xl">
-        {/* Header */}
         <header className="text-center mb-12 animate-in fade-in-0 slide-in-from-bottom-2 duration-500">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium mb-4">
             <Sparkles className="h-3 w-3" />
@@ -164,7 +156,6 @@ export default function FactCheckerPage() {
           </p>
         </header>
 
-        {/* API Keys Panel */}
         <div className="flex justify-end mb-6">
           <ApiKeysPanel
             cerebrasKey={cerebrasKey}
@@ -174,7 +165,6 @@ export default function FactCheckerPage() {
           />
         </div>
 
-        {/* Main Input Card */}
         <Card className="bg-card/50 backdrop-blur-sm border-border/50 mb-8 animate-in fade-in-0 slide-in-from-bottom-4 duration-500">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -264,19 +254,15 @@ Example: The Eiffel Tower was built in 1889 and stands at 330 meters tall. It wa
           </CardContent>
         </Card>
 
-        {/* Loading State */}
-        <Suspense fallback={<Loading />}>
-          {isLoading && (
-            <FactCheckLoading
-              currentStep={loadingStep}
-              currentClaim={currentClaimIndex}
-              totalClaims={extractedClaims.length}
-              claims={extractedClaims}
-            />
-          )}
-        </Suspense>
+        {isLoading && (
+          <FactCheckLoading
+            currentStep={loadingStep}
+            currentClaim={currentClaimIndex}
+            totalClaims={extractedClaims.length}
+            claims={extractedClaims}
+          />
+        )}
 
-        {/* Results */}
         {!isLoading && results.length > 0 && (
           <div className="space-y-6 animate-in fade-in-0 slide-in-from-bottom-4 duration-500">
             <ResultsSummary results={results} />
@@ -305,7 +291,6 @@ Example: The Eiffel Tower was built in 1889 and stands at 330 meters tall. It wa
           </div>
         )}
 
-        {/* Empty State */}
         {!isLoading && results.length === 0 && (
           <EmptyState
             keysConfigured={keysConfigured}
@@ -316,12 +301,10 @@ Example: The Eiffel Tower was built in 1889 and stands at 330 meters tall. It wa
           />
         )}
 
-        {/* Footer */}
         <footer className="mt-16 pt-8 border-t border-border/50">
           <div className="flex flex-col items-center gap-4">
             <p className="text-xs text-muted-foreground">Built with</p>
             <div className="flex items-center gap-6">
-              {/* Cerebras */}
               <a
                 href="https://cerebras.ai"
                 target="_blank"
@@ -340,7 +323,6 @@ Example: The Eiffel Tower was built in 1889 and stands at 330 meters tall. It wa
 
               <span className="text-muted-foreground/30">×</span>
 
-              {/* Parallel */}
               <a
                 href="https://parallel.ai"
                 target="_blank"
@@ -359,7 +341,6 @@ Example: The Eiffel Tower was built in 1889 and stands at 330 meters tall. It wa
 
               <span className="text-muted-foreground/30">×</span>
 
-              {/* v0 */}
               <a
                 href="https://v0.dev"
                 target="_blank"
